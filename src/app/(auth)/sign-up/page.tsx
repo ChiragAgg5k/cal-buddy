@@ -23,22 +23,44 @@ export default function SignUpPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  // input fields
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    setLoading(true);
 
-    const name = formData.get("name") as string;
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
+    // ✅ simple front-end password match check
+    if (password !== confirmPassword) {
+      toast("Passwords do not match", {
+        description: "Please re-enter the same password in both fields.",
+      });
+      setLoading(false);
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      toast("Taking longer than expected...", {
+        description: "Please check your internet or try again shortly.",
+      });
+    }, 8000); // 8 seconds
 
     try {
-      setLoading(true);
-      await user.register(email, password, name);
+      await Promise.race([
+        user.register(email, password, name),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Request timed out")), 20000)
+        ),
+      ]);
+      router.push("/dashboard");
     } catch (error) {
+      toast("There was an error...", { description: (error as Error).message });
+    } finally {
+      clearTimeout(timeout);
       setLoading(false);
-      toast("There was an error...", {
-        description: (error as Error).message,
-      });
     }
   };
 
@@ -62,9 +84,9 @@ export default function SignUpPage() {
           </blockquote>
         </div>
       </div>
+
       <div className="lg:p-8">
         <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-          {/* sign-up-form */}
           <Card className="w-full sm:w-96">
             <CardHeader>
               <CardTitle>Create an account</CardTitle>
@@ -72,57 +94,101 @@ export default function SignUpPage() {
                 Welcome! Please fill in the details to get started.
               </CardDescription>
             </CardHeader>
+
             <CardContent>
               <form className="flex flex-col gap-y-4" onSubmit={handleSubmit}>
-                <Label htmlFor="email">Name</Label>
+                <Label htmlFor="name">Name</Label>
                 <Input
                   id="name"
                   name="name"
-                  type="name"
+                  type="text"
                   placeholder="Enter your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                 />
-                <div className="flex flex-col gap-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="Enter your email"
-                  />
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    placeholder="Enter your password"
-                  />
-                  <Button
-                    disabled={loading}
-                    className="w-full mt-4"
-                    variant={"outline"}
-                  >
-                    {loading && (
-                      <Icons.spinner className="size-3 mr-2 animate-spin" />
-                    )}
-                    Continue
-                  </Button>
-                </div>
+
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <Label htmlFor="confirm-password">Confirm Password</Label>
+                <Input
+                  id="confirm-password"
+                  name="confirm-password"
+                  type="password"
+                  placeholder="Re-enter your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+
+                <Button
+                  type="submit"
+                  disabled={
+                    loading ||
+                    !name ||
+                    !email ||
+                    !password ||
+                    !confirmPassword
+                  }
+                  className={`w-full mt-4 ${
+                    !name || !email || !password || !confirmPassword
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                  variant="outline"
+                >
+                  {loading && (
+                    <Icons.spinner className="h-4 w-4 mr-2 animate-spin" />
+                  )}
+                  Continue
+                </Button>
               </form>
+
               <p className="flex my-4 items-center gap-x-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
                 or
               </p>
+
               <Button
                 disabled={loading}
                 className="w-full"
                 onClick={() => {
-                  setLoading(true);
-                  user.loginWithGoogle();
+                  try {
+                    setLoading(true);
+                    if (user?.loginWithGoogle) {
+                      user.loginWithGoogle();
+                    } else {
+                      toast("Google Sign-Up coming soon!", {
+                        description:
+                          "The integration isn’t available yet.",
+                      });
+                      setLoading(false);
+                    }
+                  } catch {
+                    setLoading(false);
+                  }
                 }}
               >
-                <Icons.google className="mr-2 size-3" />
+                <Icons.google className="mr-2 h-4 w-4" />
                 Sign Up with Google
               </Button>
             </CardContent>
+
             <CardFooter className="flex justify-center">
               <p className="px-8 text-center text-sm text-muted-foreground">
                 Already have an account?{" "}
