@@ -23,7 +23,7 @@ export default function SignUpPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  // input fields
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +33,7 @@ export default function SignUpPage() {
     e.preventDefault();
     setLoading(true);
 
-    // ✅ simple front-end password match check
+    // 
     if (password !== confirmPassword) {
       toast("Passwords do not match", {
         description: "Please re-enter the same password in both fields.",
@@ -46,7 +46,7 @@ export default function SignUpPage() {
       toast("Taking longer than expected...", {
         description: "Please check your internet or try again shortly.",
       });
-    }, 8000); // 8 seconds
+    }, 8000); 
 
     try {
       await Promise.race([
