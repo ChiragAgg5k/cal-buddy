@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
+import { CalendarDays } from "lucide-react";
 
 interface GoogleCalendarToggleProps {
   showGoogleCalendarEvents: boolean;
@@ -13,13 +13,7 @@ export const GoogleCalendarToggle = ({
   return (
     <div className="flex justify-end items-center mt-4">
       <Button variant="outline" onClick={onToggle}>
-        <Image
-          src="/google-calendar.png"
-          alt="Google Calendar"
-          width={16}
-          className="mr-2"
-          height={16}
-        />
+        <CalendarDays className="mr-2 size-4" />
         {showGoogleCalendarEvents
           ? "Hide Google Calendar Events"
           : "Show Google Calendar Events"}
